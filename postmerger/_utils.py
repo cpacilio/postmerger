@@ -222,7 +222,7 @@ def final_mass(
         Angle between spin2 and the z direction.
 
     method : str. Default='B12'.
-        Method to use to compute the final spin. Allowed methods: ['B12','phenom'].
+        Method to use to compute the final spin. Allowed methods: ['B12','phenom','eob'].
         If 'B12', it uses the fit in https://arxiv.org/abs/1206.3803 .
         If 'phenom', it uses the fit in https://arxiv.org/abs/1508.07250 .
         If 'eob', it uses the fit in https://arxiv.org/abs/2004.09442
@@ -652,11 +652,12 @@ def spherical_spheroidal_mixing(
     prograde=1,
     qnm_method="interp",
     enforce_sxs_convention=True,
+    enforce_CZ_gauge=False,
     s=-2,
     _fitting_coeffs={},
 ):
     """
-    Returns spherical-spheroidal mixing coefficients mu_{m,l,lt,n} as defined by Eq. (5) in https://arxiv.org/abs/1408.1860 .
+    Returns spherical-spheroidal mixing coefficients mu_{m,lt,l,n} as defined by Eq. (5) in https://arxiv.org/abs/1408.1860 .
     Note that they are the complex conjugates of the mixing coefficients C_{lt,l,m,n} defined in https://arxiv.org/abs/1908.10377 .
 
     Parameters
@@ -689,6 +690,9 @@ def spherical_spheroidal_mixing(
 
     enforce_sxs_convention : bool. Default=True.
         If True, applies a sign correction to match the conventions of SXS. See footnote 4 of https://arxiv.org/abs/1902.02731 .
+
+    enforce_CZ_gauge : bool. Default=False.
+        If True, enforces the gauge choice that mu is real when l=lt. This is the same gauge choice of https://arxiv.org/pdf/1410.7698 and https://arxiv.org/abs/1908.10377 , and it is also adopted by SXS. However, since it is just a gauge choice and not a genuine distinct definition, we keep this condition separate from enforce_sxs_convention .
 
     Returns
     -------
@@ -810,6 +814,19 @@ def spherical_spheroidal_mixing(
         mu_re *= (-1) ** (l + lt)
         mu_im *= (-1) ** (l + lt)
     ####
+    if enforce_CZ_gauge:
+        ## compute the mixing coefficient for l=l'
+        l,m,n = mode
+        x_tmp, y_tmp = spherical_spheroidal_mixing((l,m), mode, spin, method,
+                                                   prograde, qnm_method,
+                                                   enforce_sxs_convention,
+                                                   enforce_CZ_gauge=False
+                                                  )
+        angle = np.angle(x_tmp + 1j*y_tmp)
+        mu = (mu_re + 1j*mu_im)*np.exp(-1j*angle)
+        mu_re = np.real(mu)
+        mu_im = np.imag(mu)
+        
     return mu_re, mu_im
 
 
