@@ -652,7 +652,7 @@ def spherical_spheroidal_mixing(
     prograde=1,
     qnm_method="interp",
     enforce_sxs_convention=True,
-    enforce_CZ_gauge=False,
+    enforce_CZ_gauge=True,
     s=-2,
     _fitting_coeffs={},
 ):
