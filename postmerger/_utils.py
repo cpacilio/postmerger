@@ -691,7 +691,7 @@ def spherical_spheroidal_mixing(
     enforce_sxs_convention : bool. Default=True.
         If True, applies a sign correction to match the conventions of SXS. See footnote 4 of https://arxiv.org/abs/1902.02731 .
 
-    enforce_CZ_gauge : bool. Default=False.
+    enforce_CZ_gauge : bool. Default=True.
         If True, enforces the gauge choice that mu is real when l=lt. This is the same gauge choice of https://arxiv.org/pdf/1410.7698 and https://arxiv.org/abs/1908.10377 , and it is also adopted by SXS. However, since it is just a gauge choice and not a genuine distinct definition, we keep this condition separate from enforce_sxs_convention .
 
     Returns
